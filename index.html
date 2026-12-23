@@ -1,0 +1,55 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>أذكاري</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#123f46">
+<style>
+:root{--bg:#eef4f3;--card:#fff;--ink:#132a2e;--main:#123f46;--gold:#e0b04a;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0c2024;--card:#153239;--ink:#e8f1ef}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.9 "Noto Naskh Arabic","Geeza Pro",serif}
+header{background:var(--main);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 14px;border-radius:0 0 28px 28px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{margin:0;font-size:20px}main{max-width:600px;margin:auto;padding:14px 14px 90px}
+button,input{font:inherit;border:0;border-radius:14px;padding:8px 16px}button{background:var(--gold);color:#132a2e;cursor:pointer}
+nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px}nav button{white-space:nowrap;background:var(--card);color:var(--ink)}nav .on{background:var(--main);color:#fff}
+article{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px;text-align:center;font-size:21px}
+article.done{opacity:.45}#login{text-align:center;padding:20vh 24px}input{display:block;margin:14px auto;width:100%;max-width:320px;border:2px solid var(--main)}
+dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);max-width:90%}[hidden]{display:none!important}
+</style></head><body>
+<form id="login" hidden><h2>أهلاً بك في أذكاري</h2><label for="nm">ما اسمك؟</label><input id="nm" required maxlength="30"><button>ابدأ</button></form>
+<div id="app" hidden>
+<header><h1 id="hi"></h1><button id="why" aria-label="أهمية الأذكار">💡</button><button id="bell"></button></header>
+<main><nav id="tabs"></nav><div id="list"></div></main></div>
+<dialog id="dlg"><h3>حافظ على أذكارك</h3>
+<p>﴿فَاذْكُرُونِي أَذْكُرْكُمْ﴾ [البقرة: 152]</p><p>﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾ [الرعد: 28]</p>
+<p>قال ﷺ: «مَثَلُ الذي يذكرُ ربَّه والذي لا يذكرُ ربَّه مَثَلُ الحيِّ والميِّت» (رواه البخاري).</p>
+<p>القليل الدائم خير من الكثير المنقطع.</p><form method="dialog"><button>إن شاء الله</button></form></dialog>
+<script>
+const K="آية الكرسي: ﴿اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ﴾";
+const Q="سورة الإخلاص والفلق والناس";
+const S="اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ";
+const B="بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ";
+const R="رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا";
+const H="سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",L="لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ";
+const D={
+"الصباح":[[K,1],[Q,3],["أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، "+L,1],["اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ",1],[S,1],[B,3],[R,3],[H,100]],
+"المساء":[[K,1],[Q,3],["أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، "+L,1],["اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ",1],[S,1],[B,3],[R,3],["أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",3],[H,100]],
+"بعد الصلاة":[["أَسْتَغْفِرُ اللَّهَ",3],["اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ",1],["سُبْحَانَ اللَّهِ",33],["الْحَمْدُ لِلَّهِ",33],["اللَّهُ أَكْبَرُ",33],[L,1],[K,1],["اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ",1]],
+"النوم":[[K,1],[Q+" (مع النفث في الكفين ومسح الجسد)",3],["بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا",1],["اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ",3],["سُبْحَانَ اللَّهِ",33],["الْحَمْدُ لِلَّهِ",33],["اللَّهُ أَكْبَرُ",34]],
+"الاستيقاظ":[["الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ",1]],
+"متنوعة":[["دخول المنزل: بِسْمِ اللَّهِ وَلَجْنَا، وَبِسْمِ اللَّهِ خَرَجْنَا، وَعَلَى اللَّهِ رَبِّنَا تَوَكَّلْنَا",1],["الخروج من المنزل: بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",1],["قبل الطعام: بِسْمِ اللَّهِ",1],["بعد الطعام: الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ",1],["دخول الخلاء: اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ",1],["الخروج من الخلاء: غُفْرَانَكَ",1],["دخول المسجد: اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ",1],["الخروج من المسجد: اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ",1],["السفر: ﴿سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَٰذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ * وَإِنَّا إِلَىٰ رَبِّنَا لَمُنقَلِبُونَ﴾",1],["الكرب: لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ",1],["سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ",10],["اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ",10]]};
+const N=[H,"سُبْحَانَ اللَّهِ الْعَظِيمِ","أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ","لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",L,"اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ","الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ"];
+const $=i=>document.getElementById(i),get=k=>localStorage.getItem(k),set=(k,v)=>localStorage.setItem(k,v);
+function show(c){$("tabs").replaceChildren(...Object.keys(D).map(k=>{const b=document.createElement("button");b.textContent=k;b.className=k==c?"on":"";b.onclick=()=>show(k);return b}));
+$("list").replaceChildren(...D[c].map(([t,n])=>{const a=document.createElement("article"),p=document.createElement("p"),b=document.createElement("button");let r=n;p.textContent=t;b.textContent="التكرار: "+r;
+b.onclick=()=>{if(!r)return;r--;b.textContent=r?"المتبقي: "+r:"تم ✓";a.classList.toggle("done",!r)};a.append(p,b);return a}))}
+function start(){const n=get("name");$("login").hidden=!!n;$("app").hidden=!n;if(n){$("hi").textContent="السلام عليكم، "+n;show(new Date().getHours()<12?"الصباح":"المساء");label()}}
+$("login").onsubmit=e=>{e.preventDefault();const n=$("nm").value.trim();if(n){set("name",n);start()}};
+$("why").onclick=()=>$("dlg").showModal();
+const on=()=>get("on")=="1"&&"Notification"in window&&Notification.permission=="granted";
+function label(){$("bell").textContent=on()?"🔔 مفعّل":"🔕 ذكّرني"}
+async function notify(){set("last",Date.now());const r=await navigator.serviceWorker.ready;r.showNotification("اذكر الله يا "+get("name"),{body:N[Math.random()*N.length|0],icon:"icon-192.png",tag:"dhikr",renotify:true,lang:"ar",dir:"rtl"})}
+$("bell").onclick=async()=>{if(on())set("on","0");else{if(!("Notification"in window)){alert("الإشعارات غير مدعومة هنا. على الآيفون ثبّت التطبيق على الشاشة الرئيسية أولاً.");return}
+if(await Notification.requestPermission()!="granted"){alert("اسمح بالإشعارات من إعدادات المتصفح.");return}set("on","1");notify()}label()};
+setInterval(()=>{if(on()&&Date.now()-(+get("last")||0)>=300000)notify()},10000);
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+start();
+</script></body></html>
