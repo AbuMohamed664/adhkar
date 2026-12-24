@@ -2,6 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>أذكاري</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#123f46">
+<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap">
 <style>
 :root{--bg:#eef4f3;--card:#fff;--ink:#132a2e;--main:#123f46;--gold:#e0b04a;color-scheme:light dark}
 @media(prefers-color-scheme:dark){:root{--bg:#0c2024;--card:#153239;--ink:#e8f1ef}}
@@ -13,11 +14,15 @@ nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px}nav button{white-sp
 article{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px;text-align:center;font-size:21px}
 article.done{opacity:.45}#login{text-align:center;padding:20vh 24px}input{display:block;margin:14px auto;width:100%;max-width:320px;border:2px solid var(--main)}
 dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);max-width:90%}[hidden]{display:none!important}
+#auto{display:block;margin:0 0 12px auto;font-size:15px;background:var(--card);color:var(--ink)}#auto[aria-pressed=true]{background:var(--main);color:#fff}
+.sura{display:flex;justify-content:space-between;width:100%;margin-bottom:8px;background:var(--card);color:var(--ink)}
+.quran{font-family:"Amiri Quran","Noto Naskh Arabic","Geeza Pro",serif;font-size:25px;line-height:2.6;text-align:justify}.quran .bsm{text-align:center;margin:0 0 8px}
+.bar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 </style></head><body>
 <form id="login" hidden><h2>أهلاً بك في أذكاري</h2><label for="nm">ما اسمك؟</label><input id="nm" required maxlength="30"><button>ابدأ</button></form>
 <div id="app" hidden>
 <header><h1 id="hi"></h1><button id="why" aria-label="أهمية الأذكار">💡</button><button id="bell"></button></header>
-<main><nav id="tabs"></nav><div id="list"></div></main></div>
+<main><nav id="tabs"></nav><button id="auto"></button><div id="list"></div></main></div>
 <dialog id="dlg"><h3>حافظ على أذكارك</h3>
 <p>﴿فَاذْكُرُونِي أَذْكُرْكُمْ﴾ [البقرة: 152]</p><p>﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾ [الرعد: 28]</p>
 <p>قال ﷺ: «مَثَلُ الذي يذكرُ ربَّه والذي لا يذكرُ ربَّه مَثَلُ الحيِّ والميِّت» (رواه البخاري).</p>
@@ -38,10 +43,34 @@ const D={
 "متنوعة":[["دخول المنزل: بِسْمِ اللَّهِ وَلَجْنَا، وَبِسْمِ اللَّهِ خَرَجْنَا، وَعَلَى اللَّهِ رَبِّنَا تَوَكَّلْنَا",1],["الخروج من المنزل: بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",1],["قبل الطعام: بِسْمِ اللَّهِ",1],["بعد الطعام: الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ",1],["دخول الخلاء: اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ",1],["الخروج من الخلاء: غُفْرَانَكَ",1],["دخول المسجد: اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ",1],["الخروج من المسجد: اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ",1],["السفر: ﴿سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَٰذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ * وَإِنَّا إِلَىٰ رَبِّنَا لَمُنقَلِبُونَ﴾",1],["الكرب: لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ",1],["سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ",10],["اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ",10]]};
 const N=[H,"سُبْحَانَ اللَّهِ الْعَظِيمِ","أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ","لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",L,"اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ","الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ"];
 const $=i=>document.getElementById(i),get=k=>localStorage.getItem(k),set=(k,v)=>localStorage.setItem(k,v);
-function show(c){$("tabs").replaceChildren(...Object.keys(D).map(k=>{const b=document.createElement("button");b.textContent=k;b.className=k==c?"on":"";b.onclick=()=>show(k);return b}));
+function tabs(c){$("tabs").replaceChildren(...["القرآن",...Object.keys(D)].map(k=>{const b=document.createElement("button");b.textContent=k;b.className=k==c?"on":"";b.onclick=()=>show(k);return b}))}
+function show(c){view++;tabs(c);$("auto").hidden=c=="القرآن";if(c=="القرآن")return surahs();
 $("list").replaceChildren(...D[c].map(([t,n])=>{const a=document.createElement("article"),p=document.createElement("p"),b=document.createElement("button");let r=n;p.textContent=t;b.textContent="التكرار: "+r;
-b.onclick=()=>{if(!r)return;r--;b.textContent=r?"المتبقي: "+r:"تم ✓";a.classList.toggle("done",!r)};a.append(p,b);return a}))}
-function start(){const n=get("name");$("login").hidden=!!n;$("app").hidden=!n;if(n){$("hi").textContent="السلام عليكم، "+n;show(new Date().getHours()<12?"الصباح":"المساء");label()}}
+b.onclick=()=>{if(!r)return;r--;b.textContent=r?"المتبقي: "+r:"تم ✓";a.classList.toggle("done",!r);if(!r&&auto())next(a)};a.append(p,b);return a}))}
+let view=0;
+const auto=()=>get("auto")!="0";
+function autoLabel(){$("auto").textContent="الانتقال التلقائي: "+(auto()?"مفعّل":"متوقف");$("auto").setAttribute("aria-pressed",auto())}
+$("auto").onclick=()=>{set("auto",auto()?"0":"1");autoLabel()};
+function next(a){const all=[...$("list").children],i=all.indexOf(a),n=[...all.slice(i+1),...all.slice(0,i)].find(x=>!x.classList.contains("done"));
+if(n)setTimeout(()=>n.scrollIntoView({behavior:"smooth",block:"center"}),400)}
+const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text||"";if(cls)e.className=cls;return e};
+const btn=(text,fn,cls)=>{const b=el("button",text,cls);b.onclick=fn;return b};
+async function api(path){const r=await fetch("https://api.alquran.cloud/v1/"+path);if(!r.ok)throw 0;return(await r.json()).data}
+async function load(path,draw,retry){const v=++view;$("list").replaceChildren(el("article","جارٍ التحميل..."));
+try{const d=await api(path);if(v==view)draw(d)}catch{if(v==view)$("list").replaceChildren(el("article","تعذّر التحميل. تأكد من اتصالك بالإنترنت."),btn("أعد المحاولة",retry))}}
+function surahs(){load("surah",d=>{const last=+get("sura");
+const q=el("input");q.type="search";q.placeholder="ابحث باسم السورة أو رقمها";
+const plain=s=>s.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,"").replace(/[ٱأإآ]/g,"ا");
+const rows=d.map(s=>{const b=btn("",()=>surah(s.number),"sura");b.append(el("span",s.number+". "+s.name),el("small",s.numberOfAyahs+" آية"));b.dataset.k=s.number+" "+plain(s.name);return b});
+q.oninput=()=>rows.forEach(b=>b.hidden=!b.dataset.k.includes(plain(q.value.trim())));
+$("list").replaceChildren(...(last?[btn("متابعة القراءة: "+d[last-1].name,()=>surah(last))]:[]),q,...rows)},surahs)}
+function surah(n){load("surah/"+n+"/quran-uthmani",s=>{set("sura",n);const a=el("article","","quran"),body=el("div");
+s.ayahs.forEach(y=>{let t=y.text.trim();const w=t.split(" ");
+if(y.numberInSurah==1&&n!=1&&n!=9&&w[0].replace(/[^\u0621-\u064A]/g,"")=="بسم"){a.append(el("p",w.slice(0,4).join(" "),"bsm"));t=w.slice(4).join(" ")}
+body.append(t+" ﴿"+y.numberInSurah.toLocaleString("ar-EG")+"﴾ ")});a.append(body);
+const bar=el("div","","bar");bar.append(btn("قائمة السور",surahs));if(n<114)bar.append(btn("السورة التالية",()=>surah(n+1)));
+$("list").replaceChildren(el("h2",s.name),a,bar);scrollTo(0,0)},()=>surah(n))}
+function start(){const n=get("name");$("login").hidden=!!n;$("app").hidden=!n;if(n){$("hi").textContent="السلام عليكم، "+n;show(new Date().getHours()<12?"الصباح":"المساء");label();autoLabel()}}
 $("login").onsubmit=e=>{e.preventDefault();const n=$("nm").value.trim();if(n){set("name",n);start()}};
 $("why").onclick=()=>$("dlg").showModal();
 const on=()=>get("on")=="1"&&"Notification"in window&&Notification.permission=="granted";
